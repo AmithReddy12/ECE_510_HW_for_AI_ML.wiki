@@ -141,3 +141,4 @@ Add FP16 path and re-benchmark; PyTorch will switch to Tensor Cores automaticall
 Batch multiple inputs to amortise launch overhead for the naïve kernel.
 
 Explore CUTLASS generator for fair CUDA-only baseline.
+

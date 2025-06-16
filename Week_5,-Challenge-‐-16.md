@@ -13,9 +13,9 @@ Both implementations perform forward propagation on a large batch of 1 million s
 ## 📁 What This Repo Contains
 
 - `ff_cuda.cu`: Hand-written CUDA C++ implementation (forward pass using 2 kernels)
-- `mlp_benchmark.ipynb`: Reproducible Google Colab notebook with PyTorch comparison
-- `timings.csv`: Benchmark data — columns: `N, total_ms, kernel_ms` (for various width scales)
-- `plot.png`: Bar chart showing runtime vs. width scaling
+- `challenge_16.ipynb`: Reproducible Google Colab notebook with PyTorch comparison
+- `timings`: Benchmark data — columns: `N, total_ms, kernel_ms` (for various width scales)
+- `download.png`: Bar chart showing runtime vs. width scaling
 - `README.md`: This documentation file
 
 ---

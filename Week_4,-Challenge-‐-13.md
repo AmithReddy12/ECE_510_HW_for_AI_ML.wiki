@@ -87,4 +87,4 @@ SAXPY is memory-bound – Once compute saturates, PCIe is the roof-line limiter 
 
 Google Colab + nvcc is perfectly usable for coursework; just remember to cache builds to avoid JIT latency in timing sweeps.
 
-![SAXPY runtime – T4](../Assets/img/plot.png)
+

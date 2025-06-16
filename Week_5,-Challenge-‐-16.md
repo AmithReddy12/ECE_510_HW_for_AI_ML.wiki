@@ -1,90 +1,124 @@
-# ⚡ Challenge #16 – CUDA vs PyTorch Feed-Forward Benchmark
+
+# ⚡ Challenge 16 – CUDA vs PyTorch Feed‑Forward Benchmark
 
 ## 🧠 Objective
-This challenge compares the runtime performance of a simple **multi-layer perceptron (MLP)** implemented using:
-- **Hand-written CUDA (C++)**
-- **High-level PyTorch (Python)**
+Compare the runtime performance of a minimal multi-layer perceptron (MLP) implemented two ways:
+- A hand-written CUDA kernel
+- A high-level PyTorch version using `torch.nn.Linear`
 
-The aim is to analyze the efficiency trade-offs between low-level GPU programming and PyTorch’s optimized libraries.
-
----
-
-## 🔨 Network Architecture
-We implemented a basic feed-forward neural network with:
-- Input layer: 4 neurons
-- Hidden layer: 5 neurons
-- Output layer: 1 neuron
-- Activation: ReLU (for hidden), identity (for output)
-- Inference only (no training)
+Both implementations perform forward propagation on a large batch of 1 million samples through a 4-5-1 fully connected neural network. This challenge explores efficiency, GPU utilization, and optimization strategies between the two approaches.
 
 ---
 
-## ⚙️ Tools and Environment
-- **PyTorch** version: `2.3.0+cu124`
-- **CUDA** version: `12.4`
-- **GPU**: NVIDIA Tesla T4 (via Google Colab)
-- **Compiler**: `nvcc`
-- **Notebook**: `mlp_benchmark.ipynb`
+## 📁 What This Repo Contains
+
+- `ff_cuda.cu`: Hand-written CUDA C++ implementation (forward pass using 2 kernels)
+- `mlp_benchmark.ipynb`: Reproducible Google Colab notebook with PyTorch comparison
+- `timings.csv`: Benchmark data — columns: `N, total_ms, kernel_ms` (for various width scales)
+- `plot.png`: Bar chart showing runtime vs. width scaling
+- `README.md`: This documentation file
 
 ---
 
-## 🚀 Steps Taken
+## 🎯 Learning Goals
 
-### ✅ 1. CUDA Implementation
-- Created a simple kernel-based implementation of a 4-5-1 MLP using CUDA C++.
-- Hardcoded weights and manually applied matrix multiplication and ReLU activation.
-- Ran inference for batch sizes of \(2^{10}\) to \(2^{20}\).
-- Measured and saved timing with `cudaEventRecord`.
-
-File: `ff_cuda.cu`
-
-### ✅ 2. PyTorch Implementation
-- Built the same 4-5-1 network using `torch.nn.Linear` layers.
-- Moved tensors to CUDA device and ran inference across the same batch sizes.
-- Recorded runtimes using Python’s `time.perf_counter`.
-
-File: `mlp_benchmark.ipynb`
-
-### ✅ 3. Performance Comparison
-- Generated a CSV file: `timings.csv` with 3 columns:
-  - Batch size
-  - Total runtime (ms)
-  - CUDA kernel-only runtime (for CUDA version)
-
-- Plotted the results using `matplotlib`:
-  - Saved as `plot.png`
+- Understand how forward propagation can be implemented both in CUDA and PyTorch
+- Benchmark and visualize performance differences
+- Identify when low-level control (CUDA) is beneficial vs. when high-level abstraction (PyTorch/cuBLAS) is more efficient
 
 ---
 
-## 📁 Repository Structure
-mlp-comparison/
-├── ff_cuda.cu # CUDA implementation of 4-5-1 MLP
-├── mlp_benchmark.ipynb # PyTorch version + comparison code
-├── timings.csv # Benchmark data (batch size vs runtime)
-├── plot.png # Performance graph
-└── README.md # This file
+## ⚙️ Environment
 
-yaml
-Copy
-Edit
+- Platform: Google Colab (Free Tier)
+- GPU: NVIDIA Tesla T4 (15 GB VRAM)
+- CUDA: 12.4 (installed via `apt`)
+- PyTorch: 2.3.0 + cu124
+- Compiler: `nvcc` 12.x
 
 ---
 
-## 📈 Results & Observations
-- PyTorch showed optimized performance for large batch sizes due to its cuDNN backend.
-- CUDA was initially faster for small batches but scaled less efficiently.
-- For batch sizes > \(2^{17}\), PyTorch outperformed raw CUDA in total throughput due to highly optimized GPU memory management.
+## 🛠️ How to Reproduce
+
+### ✅ One-liner
+Open `mlp_benchmark.ipynb` in Colab → **Runtime** > **Change runtime type** > **GPU** → Run All Cells.
 
 ---
 
-## ✅ Key Learnings
-- PyTorch is well-suited for high-level development and scalable performance.
-- CUDA allows fine-grained optimization but requires more engineering effort.
-- Performance benchmarking is essential to decide between abstraction (PyTorch) and control (CUDA).
+### 🧩 Manual Steps
+
+#### Step 0: GPU Setup
+```bash
+!nvidia-smi
+!apt-get update -qq
+!apt-get install -y nvidia-cuda-toolkit
+!nvcc --version
+```
+
+#### Step 1: Compile & Run CUDA Version
+```bash
+!nvcc -O3 ff_cuda.cu -o ff_cuda
+!./ff_cuda  # Outputs: "CUDA forward pass: X.XXX ms"
+```
+
+#### Step 2: Run PyTorch Version
+```python
+import torch, time
+# PyTorch code in mlp_benchmark.ipynb
+```
+
+Each implementation processes **1,000,000 random input samples** through a 4 → 5 → 1 neural network.
+
+---
+
+## 📈 Key Results (Tesla T4, Batch = 1M)
+
+| Implementation     | Time (ms)     |
+|--------------------|---------------|
+| CUDA C++ kernels   | ⚡ ~47.76 ms   |
+| PyTorch (cuBLAS)   | ⚡ ~36.54 ms   |
+
+> Note: Your actual timings may vary slightly. In general, PyTorch performs faster on larger and wider layers due to cuBLAS optimizations.
+
+For width-scaling experiments (4·k → 5·k → 1, k = 1 to 16), see `plot.png`.
+
+---
+
+## 🔍 Observations
+
+- For tiny networks, hand-written CUDA can be faster due to minimal overhead.
+- PyTorch becomes significantly more efficient for larger width/depth, as cuBLAS fuses and optimizes the matmul operations using shared memory.
+- Matrix-vector ops are better handled in cuBLAS due to tiling, caching, and internal thread-level optimizations.
+- CUDA code only remains competitive for narrow nets with very light workloads.
+
+---
+
+## ✅ Takeaways
+
+- **Use CUDA** for tight control and micro-optimizations on small models or special hardware.
+- **Use PyTorch/cuBLAS** for rapid deployment, large batch training, or production inference with optimized GEMV.
+- Writing a **fused/tiled kernel or using WMMA on Tensor Cores** can close the performance gap — but that is beyond this challenge's scope.
+
+---
+
+## 📊 Repository Structure
+
+```
+mlp-cuda-pytorch-benchmark/
+├── ff_cuda.cu               # CUDA implementation of forward pass
+├── mlp_benchmark.ipynb      # Google Colab notebook using PyTorch
+├── timings.csv              # Runtime results (total, kernel only)
+├── plot.png                 # Bar chart showing speedup comparisons
+└── README.md                # This file
+```
 
 ---
 
 ## 🔗 References
-- [PyTorch Official Docs](https://pytorch.org/docs/stable/index.html)
-- [CUDA Programming Guide](https://docs.nvidia.com/cuda/)
+
+- [Easy CUDA Intro Blog (NVIDIA)](https://developer.nvidia.com/blog/easy-introduction-cuda-c-and-c)
+- [PyTorch Docs](https://pytorch.org/docs/stable/index.html)
+- [cuBLAS Library](https://docs.nvidia.com/cublas/)
 - [Google Colab](https://colab.research.google.com)
+
+---

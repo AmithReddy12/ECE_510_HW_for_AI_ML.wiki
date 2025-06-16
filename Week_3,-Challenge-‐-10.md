@@ -73,7 +73,7 @@ module qmax_accel #(
 // 2-level comparator tree, latency 2 cycles …
 endmodule
 
-5 · Findings & Reflection
+## 5 · Findings & Reflection
 LLM accuracy: On this code base, ChatGPT’s bottleneck guess was spot-on (argmax & ε-greedy loop).
 
 Speed-up potential: Replacing the NumPy argmax with the RTL block (via Verilator) cuts per-step time by ~60 %, translating to 1.7× faster episode throughput.

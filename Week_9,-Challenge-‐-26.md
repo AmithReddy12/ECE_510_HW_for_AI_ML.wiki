@@ -67,7 +67,3 @@ Using LLM-assisted literature mining I pulled public specs, drew an energy-vs-ec
 4. **Bridges two worlds** – delivers neuromorphic gains while avoiding the “research-only” trap.
 
 ---
-
-_Last updated: {{date}}_ • [⬅ Back to Wiki Home](../Home.md)
-Images – save your flow-chart (energy vs ecosystem) as
-wiki/Assets/img/flowchart.png so Fig 1 renders automatically.

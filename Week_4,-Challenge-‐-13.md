@@ -59,7 +59,7 @@ git clone https://github.com/NVIDIA-developer-blog/code-samples.git
 ```
 saxpy-challenge/
 ├── saxpy_bench.cu            # CUDA benchmark code
-├── saxpy_colab.ipynb         # Colab notebook for running and plotting
+├── saxpy.ipynb         # Colab notebook for running and plotting
 ├── saxpy_times.csv           # Output timing data
 ├── plot.png                  # Visual comparison chart
 └── README.md                 # Challenge summary and documentation
